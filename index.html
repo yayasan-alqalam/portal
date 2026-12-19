@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Sistem Manajemen • Yayasan Islam Al Qalam</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes colonPulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.25;
+      }
+    }
+
+    @keyframes softFloat {
+
+      0%,
+      100% {
+        transform: translateY(0px) scale(1);
+      }
+
+      50% {
+        transform: translateY(-6px) scale(1.03);
+      }
+    }
+
+    .animate-fade-up {
+      animation: fadeInUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .animate-colon {
+      animation: colonPulse 1s ease-in-out infinite;
+    }
+
+    .animate-float {
+      animation: softFloat 7s ease-in-out infinite;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-100 text-slate-800 antialiased h-screen flex flex-col overflow-hidden">
+
+  <!-- TOP PORTAL WORKSPACE BAR (TAB BAR + GLOBAL ACTIONS) -->
+  <header class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-900 text-white shadow-md shrink-0 z-30">
+    <div class="px-3 sm:px-5 py-1.5 flex items-center justify-between gap-2 border-b border-emerald-800/70">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <img src="logo.png" alt="Logo Al Qalam"
+          class="w-8 h-8 object-contain shrink-0 drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)]">
+        <div class="min-w-0 flex items-center gap-2 flex-wrap">
+          <div class="font-extrabold text-xs sm:text-sm tracking-tight flex items-center gap-1.5 truncate">
+            PORTAL AL QALAM <span
+              class="px-1.5 py-0.5 rounded bg-amber-400 text-emerald-950 text-[9px] font-black tracking-wide shrink-0 shadow-sm">MANAJEMEN</span>
+          </div>
+          <span class="text-[11px] text-emerald-200/80 truncate hidden md:inline border-l border-emerald-700/70 pl-2">Yayasan Islam Al Qalam Amanah Ummat</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0 text-[11px]">
+        <div
+          class="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-950/60 border border-emerald-700/60 text-emerald-50 font-semibold shadow-inner">
+          <span class="relative flex h-2 w-2 shrink-0">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+          </span>
+          <span id="portalClock" class="font-mono tracking-tight text-[10px]">Memuat jam...</span>
+        </div>
+        <button type="button" onclick="syncPortalModulesFromSheet(true)" id="btnSyncPortal"
+          title="Sinkronkan daftar modul dari Google Sheet"
+          class="px-2.5 py-1 rounded-lg bg-emerald-800/80 hover:bg-emerald-700 active:scale-95 text-emerald-50 font-bold flex items-center gap-1.5 border border-emerald-600/60 transition-all shadow-sm">
+          <i id="syncIcon" data-lucide="refresh-cw" class="w-3.5 h-3.5 text-emerald-200"></i>
+          <span id="syncStatusLabel" class="hidden sm:inline">Mode Lokal</span>
+        </button>
+        <button type="button" onclick="openAppConfigModal()"
+          class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-amber-400 to-amber-300 hover:from-amber-300 hover:to-amber-200 active:scale-95 text-emerald-950 font-extrabold flex items-center gap-1.5 shadow-sm transition-all">
+          <i data-lucide="database" class="w-3.5 h-3.5"></i>
+          <span>Kelola Modul &amp; DB</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- WORKSPACE TAB STRIP (LAZY-LOADED TABS) -->
+    <div id="workspaceTabStrip"
+      class="px-3 sm:px-5 py-1 flex items-center gap-1.5 overflow-x-auto custom-scrollbar bg-emerald-950/60 text-xs">
+      <!-- Rendered dynamically by JS -->
+    </div>
+  </header>
+
+  <!-- MAIN PORTAL BODY -->
+  <main class="flex-1 min-h-0 relative overflow-hidden">
+
+    <!-- HOME LAUNCHER VIEW (COMPACT 1-FRAME WORKSPACE, ZERO IFRAME PRELOAD) -->
+    <section id="portalHomeView" class="h-full overflow-y-auto custom-scrollbar px-3 py-3 sm:px-5 sm:py-3.5 lg:px-6 lg:py-4">
+      <div class="max-w-7xl mx-auto space-y-3">
+
+        <!-- COMPACT HERO COMMAND STRIP + LIVE CLOCK -->
+        <div
+          class="animate-fade-up relative overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-800 text-white px-4 py-3 sm:px-5 sm:py-3.5 shadow-lg border border-emerald-800/50">
+          <div
+            class="pointer-events-none absolute -top-10 -right-10 w-44 h-44 rounded-full bg-emerald-400/15 blur-2xl animate-float">
+          </div>
+          <div class="relative flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="min-w-0 space-y-0.5">
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">Sistem Informasi Yayasan Islam Al Qalam Amanah Ummat</h1>
+              <p class="text-[11px] sm:text-xs text-emerald-100/90">
+                <span id="heroGreeting" class="font-bold text-amber-200">Assalamu'alaikum, Selamat Datang!</span>
+                Pilih modul di bawah untuk membuka tab kerja terintegrasi dalam satu jendela.
+              </p>
+            </div>
+
+            <!-- COMPACT LIVE CLOCK & DATE PILL -->
+            <div
+              class="bg-emerald-950/65 backdrop-blur-md border border-emerald-700/70 rounded-xl px-3.5 py-2 shrink-0 flex items-center gap-3 shadow-inner">
+              <div class="flex items-center gap-1.5">
+                <span class="relative flex h-2 w-2 shrink-0">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+                </span>
+                <span class="text-[9px] font-extrabold uppercase tracking-wider text-emerald-300">WIB</span>
+              </div>
+              <div class="font-mono text-lg sm:text-xl font-extrabold tracking-tight text-white flex items-baseline gap-0.5 leading-none">
+                <span id="heroClockHour">00</span><span class="animate-colon text-amber-300">:</span><span
+                  id="heroClockMin">00</span><span class="animate-colon text-amber-300">:</span><span id="heroClockSec"
+                  class="text-base sm:text-lg text-emerald-300">00</span>
+              </div>
+              <div id="heroClockDate"
+                class="text-[10px] font-semibold text-emerald-100/90 border-l border-emerald-800/80 pl-2.5 hidden sm:block whitespace-nowrap">
+                Sabtu, 12 Desember 2026
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- COMPACT FILTER, SEARCH & STATUS BAR -->
+        <div
+          class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-xl px-2.5 py-2 border border-slate-200 shadow-sm">
+          <div class="relative flex-1 min-w-[200px]">
+            <i data-lucide="search"
+              class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="portalSearchInput" type="text" oninput="renderPortalCards()"
+              placeholder="Cari modul (contoh: HRIS, SIS, POS, Keuangan, Anggaran)..."
+              class="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div id="portalCategoryPills" class="flex flex-wrap items-center gap-1 text-[11px] font-bold"></div>
+            <span id="activeTabSummary" class="hidden xl:inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500 text-[10px] font-bold border border-slate-200">
+              0 tab aplikasi aktif
+            </span>
+          </div>
+        </div>
+
+        <!-- COMPACT APPS GRID -->
+        <div id="portalAppsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+
+        <!-- COMPACT FOOTER NOTE -->
+        <div class="text-center text-[10px] text-slate-400 pt-0.5 pb-1">
+          Yayasan Islam Al Qalam Amanah Ummat &bull; Portal Terintegrasi v1.1
+        </div>
+      </div>
+    </section>
+
+    <!-- DYNAMIC LAZY IFRAME STAGE (ONLY MOUNTED TABS EXIST HERE) -->
+    <div id="portalFrameStage" class="hidden h-full w-full relative bg-white"></div>
+
+  </main>
+
+  <!-- MODAL KELOLA MODUL & DATABASE GOOGLE SHEET -->
+  <div id="appConfigModal"
+    class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white w-full max-w-4xl max-h-[92vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="bg-emerald-950 text-white px-5 py-3.5 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-extrabold text-sm flex items-center gap-2">
+            <i data-lucide="database" class="w-4 h-4 text-amber-300"></i>
+            <span>Kelola Modul, Embed Link &amp; Database Google Sheet</span>
+          </h3>
+          <p class="text-[11px] text-emerald-200">Tambah atau ubah modul beserta link embed-nya; tersimpan terpusat di
+            Google Sheet agar sinkron ke semua pengguna.</p>
+        </div>
+        <button type="button" onclick="closeAppConfigModal()" class="p-1 text-emerald-200 hover:text-white"><i
+            data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 text-xs custom-scrollbar">
+        <!-- PANEL KONEKSI DATABASE GOOGLE SHEET -->
+        <div class="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="font-extrabold text-emerald-950 flex items-center gap-1.5">
+              <i data-lucide="sheet" class="w-4 h-4 text-emerald-700"></i>
+              <span>Koneksi Database Google Sheet (Apps Script API)</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="modalDbStatusBadge"
+                class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-200 text-slate-700">Mode Lokal
+                (Belum Terhubung)</span>
+              <a id="modalSheetLink" href="#" target="_blank" rel="noopener"
+                class="hidden px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-100 font-bold text-[10px] flex items-center gap-1">
+                <i data-lucide="file-spreadsheet" class="w-3 h-3"></i>
+                <span>Buka Google Sheet</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <div class="sm:col-span-7">
+              <label class="block text-[10px] font-bold text-emerald-900 mb-0.5">URL Web App GAS Portal (`Code.gs`
+                /exec)</label>
+              <input id="portalApiUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+                class="w-full border border-emerald-300 rounded-xl px-3 py-1.5 font-mono text-[11px] bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-[10px] font-bold text-emerald-900 mb-0.5">Password Admin</label>
+              <input id="portalAdminPinInput" type="password" placeholder="Password Admin"
+                class="w-full border border-emerald-300 rounded-xl px-3 py-1.5 text-[11px] bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+            </div>
+            <div class="sm:col-span-2 flex items-end">
+              <button type="button" onclick="connectPortalSheetApi()"
+                class="w-full py-1.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[11px] transition">Hubungkan</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-emerald-900/80 pt-0.5">
+            <span><strong>Tips:</strong> Setelah deploy <code>Portal Utama/Code.gs</code>, tanam URL-nya di
+              <code>DEFAULT_PORTAL_API_URL</code> agar semua perangkat otomatis sinkron.</span>
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              <button type="button" onclick="changePortalAdminPasswordUI()"
+                class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[10px]">Ubah Password</button>
+              <button type="button" onclick="copyShareableConfigLink()"
+                class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-bold text-[10px]">Salin
+                Link Portal + Koneksi</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- DAFTAR MODUL AKTIF / EDITABLE -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="font-extrabold text-slate-800 text-xs">Daftar Modul Terdaftar (<span
+                id="modalModuleCount">0</span>)</div>
+            <span class="text-[10px] text-slate-500">Edit nama, kategori, embed URL, warna, ikon, status, atau urutan
+              tampil</span>
+          </div>
+          <div id="appConfigList" class="space-y-3"></div>
+        </div>
+
+        <!-- FORM TAMBAH MODUL BARU -->
+        <div class="p-4 rounded-2xl border-2 border-dashed border-emerald-300 bg-slate-50 space-y-2.5">
+          <div class="font-extrabold text-emerald-950 flex items-center gap-1.5">
+            <i data-lucide="plus-circle" class="w-4 h-4 text-emerald-700"></i>
+            <span>Tambah Modul / Aplikasi Baru</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="newAppName" type="text" placeholder="Nama Modul (misal: Keuangan & SPP)"
+              class="border border-slate-300 rounded-xl px-3 py-2 bg-white">
+            <input id="newAppSubtitle" type="text" placeholder="Subjudul (misal: Sistem Keuangan Sekolah)"
+              class="border border-slate-300 rounded-xl px-3 py-2 bg-white">
+            <input id="newAppCategory" type="text" placeholder="Kategori (misal: Keuangan / Akademik)"
+              class="border border-slate-300 rounded-xl px-3 py-2 bg-white">
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+            <select id="newAppIcon"
+              class="border border-slate-300 rounded-xl px-3 py-2 bg-white font-semibold"></select>
+            <select id="newAppColor"
+              class="border border-slate-300 rounded-xl px-3 py-2 bg-white font-semibold"></select>
+            <select id="newAppStatus" class="border border-slate-300 rounded-xl px-3 py-2 bg-white font-semibold">
+              <option value="active">Status: Aktif</option>
+              <option value="soon">Status: Segera Hadir</option>
+              <option value="inactive">Status: Nonaktif (Sembunyikan)</option>
+            </select>
+            <input id="newAppOrder" type="number" min="1" placeholder="Urutan (misal: 4)"
+              class="border border-slate-300 rounded-xl px-3 py-2 bg-white">
+          </div>
+          <input id="newAppUrl" type="url" placeholder="Embed Link / URL (https://... atau kosongkan jika Segera Hadir)"
+            class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white font-mono">
+          <input id="newAppDesc" type="text" placeholder="Deskripsi singkat fungsi modul..."
+            class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white">
+          <div class="flex justify-end">
+            <button type="button" onclick="addCustomPortalApp()"
+              class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Tambah Modul</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+        <button type="button" onclick="resetDefaultPortalApps()"
+          class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold">Reset ke Bawaan</button>
+        <div class="flex items-center gap-2">
+          <span id="modalSaveStatus" class="text-[11px] text-slate-500 font-semibold"></span>
+          <button type="button" onclick="closeAppConfigModal()"
+            class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 font-bold">Tutup</button>
+          <button type="button" id="btnSaveAllConfigs" onclick="saveAllAppConfigsFromModal()"
+            class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold shadow">Simpan
+            Semua Perubahan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL VERIFIKASI PASSWORD KELOLA MODUL & DB -->
+  <div id="adminPinGateModal"
+    class="hidden fixed inset-0 z-[60] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3">
+    <form onsubmit="submitAdminPinGate(event)"
+      class="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden text-xs">
+      <div class="bg-emerald-950 text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 class="font-extrabold text-sm flex items-center gap-2">
+          <i data-lucide="lock" class="w-4 h-4 text-amber-300"></i>
+          <span>Autentikasi Admin Portal</span>
+        </h3>
+        <button type="button" onclick="closeAdminPinGateModal()" class="p-1 text-emerald-200 hover:text-white"><i
+            data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-5 space-y-3">
+        <p class="text-[11px] text-slate-600 leading-relaxed">Masukkan <strong>Password Admin</strong> untuk mengakses pengaturan <strong>Kelola Modul &amp; Database</strong>.</p>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Password Admin</label>
+          <input id="pinGateInput" type="password" autocomplete="current-password" required placeholder="Masukkan password..."
+            class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+        </div>
+        <div id="pinGateError" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-bold text-[11px]"></div>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button type="button" onclick="closeAdminPinGateModal()"
+          class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 font-bold">Batal</button>
+        <button type="submit" id="btnVerifyPinGate"
+          class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold flex items-center gap-1.5 shadow">
+          <i data-lucide="unlock" class="w-3.5 h-3.5"></i>
+          <span>Buka Kelola Modul</span>
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    /* =========================================================================
+     * KONFIGURASI BAWAAN PORTAL AL QALAM (ISI URL DEPLOY DI SINI BILA PERLU)
+     * Catatan: HRIS Personal & SIS Personal tidak dimasukkan karena khusus mobile.
+     * ========================================================================= */
+    // Tempel URL Web App GAS dari Portal Utama/Code.gs (/exec) di bawah agar otomatis terhubung di semua perangkat:
+    const DEFAULT_PORTAL_API_URL = 'https://script.google.com/macros/s/AKfycbztvLHLGIKbXqIMHgIqpshk7QEEqcmu6boT3DlIPjDhKs3YKe_e53tMxFlD2K9Pwd-NNg/exec';
+
+    const DEFAULT_PORTAL_APPS = [
+      {
+        id: 'hris-utama',
+        name: 'HRIS Utama',
+        subtitle: 'Sistem Monitoring SDM Al Qalam',
+        category: 'SDM & Kepegawaian',
+        description: 'Database induk pegawai, bagan struktur organisasi, scanlog presensi, cuti/izin, pinjaman karyawan, dan penggajian.',
+        url: 'https://script.google.com/macros/s/AKfycbwRjR_i_ydFNTNqj334zIk83tTApCPZl7Qb5UsIM1PeQi53_IoBUuBIEOLxykPHYPGR/exec',
+        icon: 'users-round',
+        color: 'emerald',
+        status: 'active',
+        order: 1
+      },
+      {
+        id: 'sis-utama',
+        name: 'SIS Utama',
+        subtitle: 'Sistem Informasi Siswa Terpadu',
+        category: 'Kesiswaan & Akademik',
+        description: 'Database induk peserta didik (SDIT, SMPIT, dll), tahun ajaran, naik kelas batch, gelombang pendaftaran, anak karyawan HRIS & yatim.',
+        url: 'https://script.google.com/macros/s/AKfycbxfXngIMDb-p0aY0fK5RD1mseX1pGHO0af1TvnUY6gbSbuKAV6exI2fBXqBb5Z_7dt9/exec',
+        icon: 'graduation-cap',
+        color: 'teal',
+        status: 'active',
+        order: 2
+      },
+      {
+        id: 'spmb-ppdb',
+        name: 'SPMB Al Qalam',
+        subtitle: 'Penerimaan Siswa Baru & Observasi',
+        category: 'Kesiswaan & Akademik',
+        description: 'Pendaftaran calon siswa baru, verifikasi formulir, jadwal observasi, kelulusan & promosi otomatis ke SIS Utama dan POS Daftar Ulang.',
+        url: 'https://script.google.com/macros/s/AKfycbybIeWSSK7qJr5f11THgXXHj9eMI-QriRID0h90WPZtTk3SmbJeZeROkDTTrhhwFNHv/exec',
+        icon: 'user-plus',
+        color: 'emerald',
+        status: 'active',
+        order: 3
+      },
+      {
+        id: 'e-raport',
+        name: 'e-Raport Al Qalam',
+        subtitle: 'Penilaian & Raport Siswa',
+        category: 'Kesiswaan & Akademik',
+        description: 'Modul input nilai sumatif, tahfidz, sikap, dan cetak raport semester berdasarkan data SIS Utama & Tahun Ajaran aktif.',
+        url: '',
+        icon: 'book-open-check',
+        color: 'amber',
+        status: 'soon',
+        order: 3
+      },
+      {
+        id: 'pos-siswa',
+        name: 'POS & Piutang Siswa',
+        subtitle: 'Kasir Pembayaran & Kartu Piutang',
+        category: 'Keuangan & Pembayaran',
+        description: 'POS kasir Cash/Transfer dinamis, piutang Uang Gedung (kelas awal & gelombang), Seragam L/P, Kegiatan, SPP, dan diskon Masa Kerja Karyawan/Yatim.',
+        url: '',
+        icon: 'wallet',
+        color: 'sky',
+        status: 'soon',
+        order: 4
+      }
+    ];
+
+    const STORAGE_KEY_APPS = 'ALQALAM_PORTAL_APPS_V3';
+    const STORAGE_KEY_API = 'ALQALAM_PORTAL_API_URL_V1';
+    const STORAGE_KEY_SHEET_URL = 'ALQALAM_PORTAL_SHEET_URL_V1';
+
+    let portalApps = [];
+    let openTabs = []; // { tabId, appId, name, url, color, icon, loadedAt }
+    let activeTabId = 'HOME';
+    let selectedCategory = 'Semua';
+    let portalApiUrl = DEFAULT_PORTAL_API_URL;
+    let portalSpreadsheetUrl = '';
+    let lastAdminPin = '';
+
+    const ICON_OPTIONS = [
+      { value: 'users-round', label: 'Ikon: Pegawai / SDM' },
+      { value: 'graduation-cap', label: 'Ikon: Pendidikan / Siswa' },
+      { value: 'book-open-check', label: 'Ikon: Raport / Akademik' },
+      { value: 'wallet', label: 'Ikon: Keuangan / SPP' },
+      { value: 'building-2', label: 'Ikon: Aset / Sarpras' },
+      { value: 'clipboard-list', label: 'Ikon: Administrasi / Tugas' },
+      { value: 'file-spreadsheet', label: 'Ikon: Laporan / Data' },
+      { value: 'shield-check', label: 'Ikon: Keamanan / Audit' },
+      { value: 'calendar-days', label: 'Ikon: Jadwal / Kalender' },
+      { value: 'app-window', label: 'Ikon: Aplikasi Umum' }
+    ];
+
+    const COLOR_OPTIONS = [
+      { value: 'emerald', label: 'Warna: Hijau Emerald' },
+      { value: 'teal', label: 'Warna: Teal' },
+      { value: 'sky', label: 'Warna: Biru Langit' },
+      { value: 'amber', label: 'Warna: Emas / Amber' },
+      { value: 'indigo', label: 'Warna: Indigo' }
+    ];
+
+    const COLOR_MAP = {
+      emerald: { bg: 'bg-emerald-50', border: 'border-emerald-200', iconBg: 'bg-emerald-700', text: 'text-emerald-800', btn: 'bg-emerald-700 hover:bg-emerald-800 text-white' },
+      teal: { bg: 'bg-teal-50', border: 'border-teal-200', iconBg: 'bg-teal-700', text: 'text-teal-800', btn: 'bg-teal-700 hover:bg-teal-800 text-white' },
+      sky: { bg: 'bg-sky-50', border: 'border-sky-200', iconBg: 'bg-sky-700', text: 'text-sky-800', btn: 'bg-sky-700 hover:bg-sky-800 text-white' },
+      amber: { bg: 'bg-amber-50', border: 'border-amber-200', iconBg: 'bg-amber-600', text: 'text-amber-900', btn: 'bg-amber-600 hover:bg-amber-700 text-white' },
+      indigo: { bg: 'bg-indigo-50', border: 'border-indigo-200', iconBg: 'bg-indigo-700', text: 'text-indigo-800', btn: 'bg-indigo-700 hover:bg-indigo-800 text-white' }
+    };
+
+    function escHtml(v) {
+      return String(v || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderSelectOptions(options, selectedVal) {
+      return options.map(o => `<option value="${escHtml(o.value)}" ${o.value === selectedVal ? 'selected' : ''}>${escHtml(o.label)}</option>`).join('');
+    }
+
+    function getPortalApiUrl() {
+      return String(portalApiUrl || '').trim();
+    }
+
+    async function callPortalGasApi(fn, args = []) {
+      const apiUrl = getPortalApiUrl();
+      if (!apiUrl) throw new Error('URL Database Google Sheet Portal belum diatur.');
+      const resp = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ fn, args })
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status} saat menghubungi server Google Sheet.`);
+      const text = await resp.text();
+      let parsed;
+      try {
+        parsed = JSON.parse(text);
+      } catch (err) {
+        throw new Error('Respon server bukan JSON valid. Pastikan Deployment GAS akses "Anyone / Siapa saja".');
+      }
+      if (!parsed || parsed.success === false) {
+        throw new Error((parsed && parsed.error) || 'Permintaan ke Google Sheet gagal.');
+      }
+      return parsed;
+    }
+
+    function updateSyncStatusUI(state, detail) {
+      const hdrLbl = document.getElementById('syncStatusLabel');
+      const modalBadge = document.getElementById('modalDbStatusBadge');
+      const sheetLink = document.getElementById('modalSheetLink');
+
+      if (state === 'syncing') {
+        if (hdrLbl) hdrLbl.innerText = 'Menyinkronkan...';
+        if (modalBadge) {
+          modalBadge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800';
+          modalBadge.innerText = 'Menyinkronkan...';
+        }
+      } else if (state === 'connected') {
+        if (hdrLbl) hdrLbl.innerText = detail ? `Sheet (${detail})` : 'Sheet Terhubung';
+        if (modalBadge) {
+          modalBadge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800';
+          modalBadge.innerText = 'Terhubung Google Sheet';
+        }
+      } else if (state === 'error') {
+        if (hdrLbl) hdrLbl.innerText = 'Gagal Sinkron';
+        if (modalBadge) {
+          modalBadge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-800';
+          modalBadge.innerText = detail || 'Gagal Terhubung';
+        }
+      } else {
+        if (hdrLbl) hdrLbl.innerText = 'Mode Lokal';
+        if (modalBadge) {
+          modalBadge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-200 text-slate-700';
+          modalBadge.innerText = 'Mode Lokal (Cache Browser)';
+        }
+      }
+
+      if (sheetLink) {
+        if (portalSpreadsheetUrl) {
+          sheetLink.href = portalSpreadsheetUrl;
+          sheetLink.classList.remove('hidden');
+        } else {
+          sheetLink.classList.add('hidden');
+        }
+      }
+    }
+
+    function loadPortalState() {
+      // Cek parameter link yang dibagikan (?cfg= atau ?api=)
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const cfgB64 = params.get('cfg');
+        const apiParam = params.get('api');
+        if (apiParam && /^https?:\/\//i.test(apiParam.trim())) {
+          localStorage.setItem(STORAGE_KEY_API, apiParam.trim());
+        }
+        if (cfgB64) {
+          const decoded = JSON.parse(decodeURIComponent(escape(atob(cfgB64))));
+          if (Array.isArray(decoded) && decoded.length) {
+            localStorage.setItem(STORAGE_KEY_APPS, JSON.stringify(decoded));
+          } else if (decoded && typeof decoded === 'object') {
+            if (decoded.apiUrl) localStorage.setItem(STORAGE_KEY_API, String(decoded.apiUrl).trim());
+            if (Array.isArray(decoded.apps) && decoded.apps.length) {
+              localStorage.setItem(STORAGE_KEY_APPS, JSON.stringify(decoded.apps));
+            }
+          }
+        }
+        if (cfgB64 || apiParam) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      } catch (e) { }
+
+      try {
+        const savedApi = localStorage.getItem(STORAGE_KEY_API);
+        if (savedApi && /^https?:\/\//i.test(savedApi.trim())) {
+          portalApiUrl = savedApi.trim();
+        }
+        const savedSheetUrl = localStorage.getItem(STORAGE_KEY_SHEET_URL);
+        if (savedSheetUrl) portalSpreadsheetUrl = savedSheetUrl;
+      } catch (e) { }
+
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_APPS);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length) {
+            portalApps = parsed;
+          }
+        }
+      } catch (e) { }
+      if (!portalApps.length) {
+        portalApps = DEFAULT_PORTAL_APPS.map(a => ({ ...a }));
+      } else {
+        DEFAULT_PORTAL_APPS.forEach(defApp => {
+          const hit = portalApps.find(p => p.id === defApp.id);
+          if (hit && !hit.url && defApp.url) {
+            hit.url = defApp.url;
+            if (defApp.status === 'active') hit.status = 'active';
+          }
+        });
+      }
+      portalApps.sort((a, b) => (Number(a.order) || 999) - (Number(b.order) || 999));
+    }
+
+    function savePortalApps() {
+      try { localStorage.setItem(STORAGE_KEY_APPS, JSON.stringify(portalApps)); } catch (e) { }
+    }
+
+    async function syncPortalModulesFromSheet(showFeedback = false) {
+      const apiUrl = getPortalApiUrl();
+      if (!apiUrl) {
+        updateSyncStatusUI('local');
+        if (showFeedback) openAppConfigModal();
+        return false;
+      }
+      updateSyncStatusUI('syncing');
+      try {
+        const res = await callPortalGasApi('getPortalModules', []);
+        if (Array.isArray(res.modules) && res.modules.length) {
+          portalApps = res.modules.slice().sort((a, b) => (Number(a.order) || 999) - (Number(b.order) || 999));
+          savePortalApps();
+        }
+        if (res.spreadsheetUrl) {
+          portalSpreadsheetUrl = res.spreadsheetUrl;
+          try { localStorage.setItem(STORAGE_KEY_SHEET_URL, portalSpreadsheetUrl); } catch (e) { }
+        }
+        renderCategoryPills();
+        renderPortalCards();
+        if (!document.getElementById('appConfigModal').classList.contains('hidden')) {
+          renderModalModuleList();
+        }
+        const timePart = res.syncedAt ? String(res.syncedAt).slice(11, 16) : '';
+        updateSyncStatusUI('connected', timePart);
+        if (showFeedback) {
+          const st = document.getElementById('modalSaveStatus');
+          if (st) st.innerText = `Sinkron berhasil (${portalApps.length} modul).`;
+        }
+        return true;
+      } catch (err) {
+        updateSyncStatusUI('error', 'Gagal Sinkron');
+        if (showFeedback) alert('Gagal sinkron dari Google Sheet: ' + (err.message || err));
+        return false;
+      }
+    }
+
+    function renderWorkspaceTabs() {
+      const strip = document.getElementById('workspaceTabStrip');
+      if (!strip) return;
+      const homeActive = activeTabId === 'HOME';
+      let html = `
+        <button type="button" onclick="activatePortalTab('HOME')" class="px-3 py-1.5 rounded-t-xl rounded-b-lg font-extrabold flex items-center gap-1.5 shrink-0 transition ${homeActive ? 'bg-slate-100 text-emerald-950 shadow-sm' : 'text-emerald-100/80 hover:bg-emerald-900/70'}">
+          <i data-lucide="home" class="w-3.5 h-3.5"></i>
+          <span>Beranda Portal</span>
+        </button>
+      `;
+
+      openTabs.forEach(tab => {
+        const isAct = activeTabId === tab.tabId;
+        html += `
+          <div class="flex items-center rounded-t-xl rounded-b-lg shrink-0 transition border ${isAct ? 'bg-white text-slate-900 border-white shadow-sm' : 'bg-emerald-900/50 text-emerald-100 border-emerald-800/70 hover:bg-emerald-800/70'}">
+            <button type="button" onclick="activatePortalTab('${escHtml(tab.tabId)}')" class="pl-3 pr-2 py-1.5 font-bold flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full ${isAct ? 'bg-emerald-600' : 'bg-emerald-400/70'}"></span>
+              <span>${escHtml(tab.name)}</span>
+            </button>
+            <button type="button" onclick="reloadPortalTab('${escHtml(tab.tabId)}')" title="Muat ulang aplikasi" class="p-1 text-slate-400 hover:text-emerald-700">
+              <i data-lucide="rotate-cw" class="w-3 h-3"></i>
+            </button>
+            <button type="button" onclick="closePortalTab('${escHtml(tab.tabId)}')" title="Tutup Tab (Bebaskan Memori)" class="pl-1 pr-2 py-1 text-slate-400 hover:text-rose-600 font-bold">
+              &times;
+            </button>
+          </div>
+        `;
+      });
+
+      strip.innerHTML = html;
+      const summary = document.getElementById('activeTabSummary');
+      if (summary) summary.innerText = `${openTabs.length} tab aplikasi aktif di memori`;
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function renderCategoryPills() {
+      const box = document.getElementById('portalCategoryPills');
+      if (!box) return;
+      const cats = ['Semua'];
+      portalApps.filter(a => a.status !== 'inactive').forEach(a => {
+        if (a.category && !cats.includes(a.category)) cats.push(a.category);
+      });
+      if (!cats.includes(selectedCategory)) selectedCategory = 'Semua';
+      box.innerHTML = cats.map(c => {
+        const isAct = selectedCategory === c;
+        return `<button type="button" onclick="selectPortalCategory('${escHtml(c)}')" class="px-2.5 py-1 rounded-lg transition ${isAct ? 'bg-emerald-700 text-white shadow-sm' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}">${escHtml(c)}</button>`;
+      }).join('');
+    }
+
+    function selectPortalCategory(cat) {
+      selectedCategory = cat;
+      renderCategoryPills();
+      renderPortalCards();
+    }
+
+    function renderPortalCards() {
+      const grid = document.getElementById('portalAppsGrid');
+      if (!grid) return;
+      const q = String(document.getElementById('portalSearchInput')?.value || '').trim().toLowerCase();
+      const filtered = portalApps.filter(a => {
+        if (a.status === 'inactive') return false;
+        if (selectedCategory !== 'Semua' && a.category !== selectedCategory) return false;
+        if (q) {
+          const hay = `${a.name} ${a.subtitle} ${a.category} ${a.description}`.toLowerCase();
+          if (hay.indexOf(q) === -1) return false;
+        }
+        return true;
+      });
+
+      grid.className = filtered.length > 6
+        ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3'
+        : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3';
+
+      grid.innerHTML = filtered.length ? filtered.map((app, cardIdx) => {
+        const c = COLOR_MAP[app.color] || COLOR_MAP.emerald;
+        const hasUrl = !!(app.url && /^https?:\/\//i.test(app.url.trim()));
+        const isSoon = app.status === 'soon' && !hasUrl;
+        const alreadyOpenTab = openTabs.find(t => t.appId === app.id);
+
+        return `
+          <div style="animation-delay: ${cardIdx * 45}ms" class="animate-fade-up group bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-emerald-300 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between overflow-hidden">
+            <div class="p-3.5 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-9 h-9 rounded-xl ${c.iconBg} text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform duration-200">
+                    <i data-lucide="${escHtml(app.icon || 'app-window')}" class="w-4 h-4"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-[9px] font-extrabold uppercase tracking-wider ${c.text} truncate">${escHtml(app.category || 'Aplikasi')}</div>
+                    <h3 class="font-extrabold text-sm text-slate-900 truncate group-hover:text-emerald-800 transition-colors leading-tight">${escHtml(app.name)}</h3>
+                  </div>
+                </div>
+                ${isSoon
+            ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[9px] font-extrabold shrink-0">Segera</span>`
+            : (hasUrl
+              ? (alreadyOpenTab
+                ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[9px] font-extrabold shrink-0 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>Aktif</span>`
+                : `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-bold shrink-0">Siap</span>`)
+              : `<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[9px] font-bold shrink-0">Belum Diisi</span>`
+            )
+          }
+              </div>
+
+              <div class="text-[11px] font-bold text-slate-700 truncate">${escHtml(app.subtitle || '')}</div>
+              <p class="text-[11px] text-slate-500 leading-snug line-clamp-2 min-h-[30px]">${escHtml(app.description || '')}</p>
+            </div>
+
+            <div class="px-3.5 py-2 bg-slate-50/90 border-t border-slate-100 flex items-center justify-between gap-2">
+              ${hasUrl ? `
+                <button type="button" onclick="openAppEmbedTab('${escHtml(app.id)}')" class="group/btn flex-1 py-1.5 px-3 rounded-lg ${c.btn} font-extrabold text-[11px] flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all">
+                  <i data-lucide="${alreadyOpenTab ? 'layout-template' : 'plus-square'}" class="w-3.5 h-3.5 transition-transform group-hover/btn:scale-110"></i>
+                  <span>${alreadyOpenTab ? 'Buka Tab Aktif' : 'Buka Tab Kerja'}</span>
+                </button>
+              ` : `
+                <button type="button" onclick="openAppConfigModal('${escHtml(app.id)}')" class="flex-1 py-1.5 px-3 rounded-lg bg-white hover:bg-amber-50 hover:border-amber-300 border border-slate-300 text-slate-700 font-bold text-[11px] flex items-center justify-center gap-1.5 active:scale-95 transition-all">
+                  <i data-lucide="link-2" class="w-3.5 h-3.5"></i>
+                  <span>${isSoon ? 'Hubungkan URL Modul' : 'Isi URL Aplikasi'}</span>
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('') : `<div class="col-span-full text-center py-8 text-slate-400 text-xs bg-white rounded-2xl border border-slate-200">Tidak ada aplikasi yang cocok dengan pencarian.</div>`;
+
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function openAppEmbedTab(appId) {
+      const app = portalApps.find(a => a.id === appId);
+      if (!app || !app.url) {
+        openAppConfigModal(appId);
+        return;
+      }
+      let existing = openTabs.find(t => t.appId === appId);
+      if (existing) {
+        activatePortalTab(existing.tabId);
+        return;
+      }
+      const tabId = 'tab-' + app.id;
+      const tabObj = {
+        tabId,
+        appId: app.id,
+        name: app.name,
+        url: app.url.trim()
+      };
+      openTabs.push(tabObj);
+
+      // Lazy-create iframe ONLY when user clicks
+      const stage = document.getElementById('portalFrameStage');
+      const wrap = document.createElement('div');
+      wrap.id = 'frame-wrap-' + tabId;
+      wrap.className = 'w-full h-full hidden relative';
+      wrap.innerHTML = `
+        <div id="loader-${tabId}" class="absolute inset-0 bg-slate-50 flex flex-col items-center justify-center gap-2 z-10 text-xs text-slate-600">
+          <div class="w-8 h-8 rounded-full border-4 border-emerald-200 border-t-emerald-700 animate-spin"></div>
+          <div class="font-bold">Memuat ${escHtml(app.name)}...</div>
+          <button type="button" onclick="reloadPortalTab('${escHtml(tabId)}')" class="mt-1 px-3 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 font-semibold text-[11px] hover:bg-slate-100">
+            Muat Ulang Tampilan
+          </button>
+        </div>
+        <iframe id="iframe-${tabId}" src="${escHtml(tabObj.url)}" class="w-full h-full border-0 bg-white" allowfullscreen></iframe>
+      `;
+      stage.appendChild(wrap);
+      const iframeEl = wrap.querySelector('iframe');
+      if (iframeEl) {
+        iframeEl.addEventListener('load', () => {
+          const ldr = document.getElementById('loader-' + tabId);
+          if (ldr) ldr.classList.add('hidden');
+        });
+      }
+
+      activatePortalTab(tabId);
+      renderPortalCards();
+    }
+
+    function activatePortalTab(tabId) {
+      activeTabId = tabId;
+      const homeView = document.getElementById('portalHomeView');
+      const stage = document.getElementById('portalFrameStage');
+
+      if (tabId === 'HOME') {
+        homeView.classList.remove('hidden');
+        stage.classList.add('hidden');
+      } else {
+        homeView.classList.add('hidden');
+        stage.classList.remove('hidden');
+        openTabs.forEach(t => {
+          const el = document.getElementById('frame-wrap-' + t.tabId);
+          if (el) el.classList.toggle('hidden', t.tabId !== tabId);
+        });
+      }
+      renderWorkspaceTabs();
+    }
+
+    function reloadPortalTab(tabId) {
+      const iframe = document.getElementById('iframe-' + tabId);
+      const ldr = document.getElementById('loader-' + tabId);
+      if (ldr) ldr.classList.remove('hidden');
+      if (iframe) iframe.src = iframe.src;
+    }
+
+    function closePortalTab(tabId) {
+      openTabs = openTabs.filter(t => t.tabId !== tabId);
+      const wrap = document.getElementById('frame-wrap-' + tabId);
+      if (wrap) wrap.remove();
+      if (activeTabId === tabId) {
+        activatePortalTab(openTabs.length ? openTabs[openTabs.length - 1].tabId : 'HOME');
+      } else {
+        renderWorkspaceTabs();
+      }
+      renderPortalCards();
+    }
+
+    /* ================= KELOLA MODUL & DATABASE GOOGLE SHEET ================= */
+    function getModalAdminPin() {
+      const inp = document.getElementById('portalAdminPinInput');
+      const v = inp ? inp.value.trim() : '';
+      if (v) lastAdminPin = v;
+      return lastAdminPin;
+    }
+
+    let pendingFocusAppId = null;
+    let isPortalAdminAuthorized = false;
+
+    function renderModalModuleList(focusAppId) {
+      const listEl = document.getElementById('appConfigList');
+      const countEl = document.getElementById('modalModuleCount');
+      if (countEl) countEl.innerText = String(portalApps.length);
+      if (!listEl) return;
+
+      listEl.innerHTML = portalApps.map((app, idx) => `
+        <div id="cfg-card-${escHtml(app.id)}" class="p-3.5 rounded-2xl border ${focusAppId === app.id ? 'border-emerald-500 bg-emerald-50/40' : 'border-slate-200 bg-slate-50/70'} space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="font-extrabold text-slate-800 flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-slate-200 text-slate-700 font-mono text-[10px]">#${idx + 1}</span>
+              <span>${escHtml(app.name)}</span>
+              <span class="text-[10px] font-semibold text-slate-500">(${escHtml(app.id)})</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <select id="cfg-status-${idx}" class="border border-slate-300 rounded-lg px-2 py-1 text-[11px] bg-white font-semibold">
+                <option value="active" ${app.status === 'active' ? 'selected' : ''}>Aktif</option>
+                <option value="soon" ${app.status === 'soon' ? 'selected' : ''}>Segera Hadir</option>
+                <option value="inactive" ${app.status === 'inactive' ? 'selected' : ''}>Nonaktif</option>
+              </select>
+              ${portalApps.length > 1 ? `<button type="button" onclick="removePortalApp(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[10px]">Hapus</button>` : ''}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Nama Modul</label>
+              <input id="cfg-name-${idx}" type="text" value="${escHtml(app.name || '')}" class="w-full border border-slate-300 rounded-xl px-2.5 py-1.5 text-[11px] bg-white font-semibold">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Subjudul</label>
+              <input id="cfg-subtitle-${idx}" type="text" value="${escHtml(app.subtitle || '')}" class="w-full border border-slate-300 rounded-xl px-2.5 py-1.5 text-[11px] bg-white">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Kategori</label>
+              <input id="cfg-category-${idx}" type="text" value="${escHtml(app.category || '')}" class="w-full border border-slate-300 rounded-xl px-2.5 py-1.5 text-[11px] bg-white">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+            <div class="sm:col-span-2">
+              <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Embed Link / URL (Cloudflare atau GAS /exec)</label>
+              <input id="cfg-url-${idx}" type="url" value="${escHtml(app.url || '')}" placeholder="https://..." class="w-full border border-slate-300 rounded-xl px-2.5 py-1.5 font-mono text-[11px] bg-white">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Ikon</label>
+              <select id="cfg-icon-${idx}" class="w-full border border-slate-300 rounded-xl px-2 py-1.5 text-[11px] bg-white font-semibold">
+                ${renderSelectOptions(ICON_OPTIONS, app.icon || 'app-window')}
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Warna</label>
+                <select id="cfg-color-${idx}" class="w-full border border-slate-300 rounded-xl px-1.5 py-1.5 text-[11px] bg-white font-semibold">
+                  ${renderSelectOptions(COLOR_OPTIONS, app.color || 'emerald')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Urutan</label>
+                <input id="cfg-order-${idx}" type="number" min="1" value="${escHtml(app.order || (idx + 1))}" class="w-full border border-slate-300 rounded-xl px-2 py-1.5 text-[11px] bg-white">
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Deskripsi Singkat</label>
+            <input id="cfg-desc-${idx}" type="text" value="${escHtml(app.description || '')}" class="w-full border border-slate-300 rounded-xl px-2.5 py-1.5 text-[11px] bg-white">
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openAppConfigModal(focusAppId) {
+      if (!isPortalAdminAuthorized) {
+        pendingFocusAppId = focusAppId || null;
+        const inp = document.getElementById('pinGateInput');
+        const errEl = document.getElementById('pinGateError');
+        if (inp) inp.value = '';
+        if (errEl) { errEl.innerText = ''; errEl.classList.add('hidden'); }
+        document.getElementById('adminPinGateModal').classList.remove('hidden');
+        setTimeout(() => inp?.focus(), 50);
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+        return;
+      }
+
+      const apiInp = document.getElementById('portalApiUrlInput');
+      const pinInp = document.getElementById('portalAdminPinInput');
+      if (apiInp) apiInp.value = getPortalApiUrl();
+      if (pinInp && lastAdminPin) pinInp.value = lastAdminPin;
+
+      const newIconEl = document.getElementById('newAppIcon');
+      const newColorEl = document.getElementById('newAppColor');
+      if (newIconEl && !newIconEl.options.length) newIconEl.innerHTML = renderSelectOptions(ICON_OPTIONS, 'app-window');
+      if (newColorEl && !newColorEl.options.length) newColorEl.innerHTML = renderSelectOptions(COLOR_OPTIONS, 'emerald');
+
+      const st = document.getElementById('modalSaveStatus');
+      if (st) st.innerText = '';
+
+      updateSyncStatusUI(getPortalApiUrl() ? (portalSpreadsheetUrl ? 'connected' : 'local') : 'local');
+      renderModalModuleList(focusAppId);
+
+      document.getElementById('appConfigModal').classList.remove('hidden');
+      if (focusAppId) {
+        const hitIdx = portalApps.findIndex(a => a.id === focusAppId);
+        if (hitIdx >= 0) setTimeout(() => document.getElementById(`cfg-url-${hitIdx}`)?.focus(), 60);
+      }
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function closeAdminPinGateModal() {
+      document.getElementById('adminPinGateModal').classList.add('hidden');
+      pendingFocusAppId = null;
+    }
+
+    async function submitAdminPinGate(e) {
+      e.preventDefault();
+      const inp = document.getElementById('pinGateInput');
+      const errEl = document.getElementById('pinGateError');
+      const btn = document.getElementById('btnVerifyPinGate');
+      const pin = inp ? inp.value.trim() : '';
+      if (!pin) return;
+
+      const oldHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<span class="w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin"></span><span>Memverifikasi...</span>`;
+      }
+      if (errEl) errEl.classList.add('hidden');
+
+      try {
+        if (getPortalApiUrl()) {
+          await callPortalGasApi('verifyAdminPin', [pin]);
+        } else if (pin !== 'alqalam2026') {
+          throw new Error('Password Admin salah.');
+        }
+        lastAdminPin = pin;
+        isPortalAdminAuthorized = true;
+        const focusTarget = pendingFocusAppId;
+        closeAdminPinGateModal();
+        openAppConfigModal(focusTarget);
+      } catch (err) {
+        if (errEl) {
+          errEl.innerText = err.message || 'Password Admin salah.';
+          errEl.classList.remove('hidden');
+        }
+        if (inp) { inp.select(); inp.focus(); }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = oldHtml;
+        }
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      }
+    }
+
+    async function changePortalAdminPasswordUI() {
+      if (!getPortalApiUrl()) {
+        alert('Hubungkan Portal dengan Google Sheet Web App GAS terlebih dahulu agar Password Admin tersimpan terpusat.');
+        return;
+      }
+      const oldPin = getModalAdminPin();
+      const newPin = prompt('Masukkan Password Admin baru (minimal 4 karakter):');
+      if (newPin === null) return;
+      const clean = newPin.trim();
+      if (clean.length < 4) {
+        alert('Password Admin baru minimal 4 karakter.');
+        return;
+      }
+      try {
+        await callPortalGasApi('updateAdminPin', [oldPin, clean]);
+        lastAdminPin = clean;
+        const pinInp = document.getElementById('portalAdminPinInput');
+        if (pinInp) pinInp.value = clean;
+        alert('Password Admin Portal berhasil diperbarui di Google Sheet!');
+      } catch (err) {
+        alert('Gagal memperbarui password: ' + (err.message || err));
+      }
+    }
+
+    function closeAppConfigModal() {
+      isPortalAdminAuthorized = false;
+      lastAdminPin = '';
+      const pinInp = document.getElementById('portalAdminPinInput');
+      if (pinInp) pinInp.value = '';
+      document.getElementById('appConfigModal').classList.add('hidden');
+    }
+
+    async function connectPortalSheetApi() {
+      const inp = document.getElementById('portalApiUrlInput');
+      const val = inp ? inp.value.trim() : '';
+      if (!val || !/^https?:\/\//i.test(val)) {
+        alert('Masukkan URL Web App GAS (/exec) yang valid.');
+        return;
+      }
+      portalApiUrl = val;
+      try { localStorage.setItem(STORAGE_KEY_API, val); } catch (e) { }
+      const ok = await syncPortalModulesFromSheet(true);
+      if (ok) renderModalModuleList();
+    }
+
+    function collectModalModulesEdits() {
+      portalApps.forEach((app, idx) => {
+        const nameEl = document.getElementById(`cfg-name-${idx}`);
+        const subEl = document.getElementById(`cfg-subtitle-${idx}`);
+        const catEl = document.getElementById(`cfg-category-${idx}`);
+        const urlEl = document.getElementById(`cfg-url-${idx}`);
+        const iconEl = document.getElementById(`cfg-icon-${idx}`);
+        const colEl = document.getElementById(`cfg-color-${idx}`);
+        const ordEl = document.getElementById(`cfg-order-${idx}`);
+        const stEl = document.getElementById(`cfg-status-${idx}`);
+        const descEl = document.getElementById(`cfg-desc-${idx}`);
+
+        if (nameEl && nameEl.value.trim()) app.name = nameEl.value.trim();
+        if (subEl) app.subtitle = subEl.value.trim();
+        if (catEl) app.category = catEl.value.trim() || 'Umum';
+        if (urlEl) app.url = urlEl.value.trim();
+        if (iconEl) app.icon = iconEl.value;
+        if (colEl) app.color = colEl.value;
+        if (ordEl) app.order = Math.max(1, Number(ordEl.value) || (idx + 1));
+        if (descEl) app.description = descEl.value.trim();
+        if (stEl) app.status = (app.url && stEl.value === 'soon') ? 'active' : stEl.value;
+
+        // Perbarui iframe yang sudah terbuka jika URL/nama berubah
+        const tab = openTabs.find(t => t.appId === app.id);
+        if (tab) {
+          tab.name = app.name;
+          if (tab.url !== app.url && app.url) {
+            tab.url = app.url;
+            const ifr = document.getElementById('iframe-' + tab.tabId);
+            if (ifr) ifr.src = app.url;
+          }
+        }
+      });
+      portalApps.sort((a, b) => (Number(a.order) || 999) - (Number(b.order) || 999));
+    }
+
+    async function saveAllAppConfigsFromModal() {
+      collectModalModulesEdits();
+      savePortalApps();
+
+      const btn = document.getElementById('btnSaveAllConfigs');
+      const st = document.getElementById('modalSaveStatus');
+      if (getPortalApiUrl()) {
+        try {
+          if (btn) btn.disabled = true;
+          if (st) st.innerText = 'Menyimpan ke Google Sheet...';
+          const res = await callPortalGasApi('saveAllPortalModules', [portalApps, getModalAdminPin()]);
+          if (Array.isArray(res.modules)) {
+            portalApps = res.modules;
+            savePortalApps();
+          }
+          if (st) st.innerText = 'Tersimpan di Google Sheet!';
+        } catch (err) {
+          alert('Perubahan tersimpan di browser, namun gagal simpan ke Google Sheet: ' + (err.message || err));
+          if (btn) btn.disabled = false;
+          if (st) st.innerText = 'Gagal simpan ke Sheet';
+          renderCategoryPills();
+          renderPortalCards();
+          renderWorkspaceTabs();
+          return;
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      }
+
+      renderCategoryPills();
+      renderPortalCards();
+      renderWorkspaceTabs();
+      closeAppConfigModal();
+    }
+
+    async function removePortalApp(idx) {
+      const target = portalApps[idx];
+      if (!target) return;
+      if (!confirm(`Hapus modul "${target.name}" dari Portal?`)) return;
+
+      if (getPortalApiUrl()) {
+        try {
+          const res = await callPortalGasApi('deletePortalModule', [target.id, getModalAdminPin()]);
+          if (Array.isArray(res.modules)) portalApps = res.modules;
+        } catch (err) {
+          alert('Gagal menghapus di Google Sheet: ' + (err.message || err));
+          return;
+        }
+      } else {
+        portalApps.splice(idx, 1);
+      }
+
+      closePortalTab('tab-' + target.id);
+      savePortalApps();
+      renderModalModuleList();
+      renderCategoryPills();
+      renderPortalCards();
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    async function addCustomPortalApp() {
+      const name = document.getElementById('newAppName')?.value.trim();
+      const subtitle = document.getElementById('newAppSubtitle')?.value.trim();
+      const category = document.getElementById('newAppCategory')?.value.trim() || 'Modul Tambahan';
+      const icon = document.getElementById('newAppIcon')?.value || 'app-window';
+      const color = document.getElementById('newAppColor')?.value || 'emerald';
+      const statusInput = document.getElementById('newAppStatus')?.value || 'active';
+      const orderVal = Number(document.getElementById('newAppOrder')?.value) || (portalApps.length + 1);
+      const url = document.getElementById('newAppUrl')?.value.trim() || '';
+      const description = document.getElementById('newAppDesc')?.value.trim() || 'Aplikasi manajemen Yayasan Islam Al Qalam.';
+
+      if (!name) { alert('Nama modul wajib diisi.'); return; }
+
+      const newMod = {
+        id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-' + Date.now().toString().slice(-3),
+        name,
+        subtitle: subtitle || category,
+        category,
+        description,
+        url,
+        icon,
+        color,
+        status: (!url && statusInput === 'active') ? 'soon' : statusInput,
+        order: orderVal
+      };
+
+      if (getPortalApiUrl()) {
+        try {
+          const st = document.getElementById('modalSaveStatus');
+          if (st) st.innerText = 'Menyimpan modul baru ke Sheet...';
+          const res = await callPortalGasApi('savePortalModule', [newMod, getModalAdminPin()]);
+          if (Array.isArray(res.modules)) portalApps = res.modules;
+          if (st) st.innerText = 'Modul baru tersimpan di Google Sheet!';
+        } catch (err) {
+          alert('Gagal menyimpan modul ke Google Sheet: ' + (err.message || err));
+          return;
+        }
+      } else {
+        portalApps.push(newMod);
+        portalApps.sort((a, b) => (Number(a.order) || 999) - (Number(b.order) || 999));
+      }
+
+      savePortalApps();
+      ['newAppName', 'newAppSubtitle', 'newAppCategory', 'newAppOrder', 'newAppUrl', 'newAppDesc'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      renderModalModuleList();
+      renderCategoryPills();
+      renderPortalCards();
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    async function resetDefaultPortalApps() {
+      if (!confirm('Kembalikan daftar modul ke pengaturan bawaan?')) return;
+      openTabs.slice().forEach(t => closePortalTab(t.tabId));
+
+      if (getPortalApiUrl()) {
+        try {
+          const res = await callPortalGasApi('resetDefaultModules', [getModalAdminPin()]);
+          if (Array.isArray(res.modules)) portalApps = res.modules;
+        } catch (err) {
+          alert('Gagal reset di Google Sheet: ' + (err.message || err));
+          return;
+        }
+      } else {
+        portalApps = DEFAULT_PORTAL_APPS.map(a => ({ ...a }));
+      }
+
+      savePortalApps();
+      renderModalModuleList();
+      renderCategoryPills();
+      renderPortalCards();
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function copyShareableConfigLink() {
+      collectModalModulesEdits();
+      savePortalApps();
+      const payload = { apiUrl: getPortalApiUrl(), apps: portalApps };
+      const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      const shareUrl = `${window.location.origin}${window.location.pathname}?cfg=${encodeURIComponent(b64)}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).then(() => {
+          alert('Link Portal + konfigurasi database berhasil disalin!');
+        }).catch(() => prompt('Salin link ini:', shareUrl));
+      } else {
+        prompt('Salin link ini:', shareUrl);
+      }
+    }
+
+    function updatePortalClock() {
+      const now = new Date();
+      const pad2 = n => String(n).padStart(2, '0');
+      const hh = pad2(now.getHours());
+      const mm = pad2(now.getMinutes());
+      const ss = pad2(now.getSeconds());
+
+      const shortDate = now.toLocaleDateString('id-ID', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+      const longDate = now.toLocaleDateString('id-ID', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+
+      const topEl = document.getElementById('portalClock');
+      if (topEl) topEl.innerText = `${shortDate} • ${hh}:${mm}:${ss} WIB`;
+
+      const hEl = document.getElementById('heroClockHour');
+      const mEl = document.getElementById('heroClockMin');
+      const sEl = document.getElementById('heroClockSec');
+      const dEl = document.getElementById('heroClockDate');
+      if (hEl) hEl.innerText = hh;
+      if (mEl) mEl.innerText = mm;
+      if (sEl) sEl.innerText = ss;
+      if (dEl) dEl.innerText = longDate;
+
+      const greetEl = document.getElementById('heroGreeting');
+      if (greetEl) {
+        const h = now.getHours();
+        let sapaan = 'Selamat Malam';
+        if (h >= 4 && h < 11) sapaan = 'Selamat Pagi';
+        else if (h >= 11 && h < 15) sapaan = 'Selamat Siang';
+        else if (h >= 15 && h < 18) sapaan = 'Selamat Sore';
+        greetEl.innerText = `Assalamu'alaikum, ${sapaan}!`;
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadPortalState();
+      updateSyncStatusUI(getPortalApiUrl() ? 'local' : 'local');
+      renderWorkspaceTabs();
+      renderCategoryPills();
+      renderPortalCards();
+      updatePortalClock();
+      setInterval(updatePortalClock, 1000);
+      if (getPortalApiUrl()) {
+        syncPortalModulesFromSheet(false);
+      }
+    });
+  </script>
+</body>
+
+</html>

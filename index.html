@@ -72,6 +72,64 @@
     .animate-float {
       animation: softFloat 7s ease-in-out infinite;
     }
+
+    /* Professional Card Hover & Iconic Micro-Interactions */
+    .portal-card {
+      position: relative;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.25s ease;
+      will-change: transform, box-shadow;
+    }
+
+    .portal-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(115deg, transparent 25%, rgba(255, 255, 255, 0.55) 48%, transparent 72%);
+      transform: translateX(-130%);
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .portal-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 34px -14px rgba(15, 23, 42, 0.14), 0 8px 18px -8px var(--card-glow, rgba(16, 185, 129, 0.24));
+    }
+
+    .portal-card:hover::after {
+      transform: translateX(130%);
+    }
+
+    .portal-card:active {
+      transform: translateY(-2px) scale(0.992);
+    }
+
+    .portal-card-accent {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      transform: scaleX(0.35);
+      transform-origin: left center;
+      opacity: 0.75;
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    .portal-card:hover .portal-card-accent {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+
+    .portal-icon-box {
+      transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+    }
+
+    .portal-card:hover .portal-icon-box {
+      transform: translateY(-2px) scale(1.1) rotate(-4deg);
+      box-shadow: 0 10px 20px -6px var(--card-glow, rgba(16, 185, 129, 0.45));
+    }
   </style>
 </head>
 
@@ -479,20 +537,120 @@
     ];
 
     const COLOR_OPTIONS = [
-      { value: 'emerald', label: 'Warna: Hijau Emerald' },
-      { value: 'teal', label: 'Warna: Teal' },
-      { value: 'sky', label: 'Warna: Biru Langit' },
-      { value: 'amber', label: 'Warna: Emas / Amber' },
-      { value: 'indigo', label: 'Warna: Indigo' }
+      { value: 'emerald', label: 'Warna: Hijau Emerald (SDM)' },
+      { value: 'sky', label: 'Warna: Biru Langit (Akademik)' },
+      { value: 'amber', label: 'Warna: Emas / Amber (POS Siswa)' },
+      { value: 'indigo', label: 'Warna: Biru Indigo (Keuangan)' },
+      { value: 'violet', label: 'Warna: Ungu Violet (Anggaran)' },
+      { value: 'rose', label: 'Warna: Merah Rose (SPMB)' },
+      { value: 'teal', label: 'Warna: Teal Cyan (ARKAS BOS)' },
+      { value: 'orange', label: 'Warna: Oranye (Raport / Khusus)' }
     ];
 
     const COLOR_MAP = {
-      emerald: { bg: 'bg-emerald-50', border: 'border-emerald-200', iconBg: 'bg-emerald-700', text: 'text-emerald-800', btn: 'bg-emerald-700 hover:bg-emerald-800 text-white' },
-      teal: { bg: 'bg-teal-50', border: 'border-teal-200', iconBg: 'bg-teal-700', text: 'text-teal-800', btn: 'bg-teal-700 hover:bg-teal-800 text-white' },
-      sky: { bg: 'bg-sky-50', border: 'border-sky-200', iconBg: 'bg-sky-700', text: 'text-sky-800', btn: 'bg-sky-700 hover:bg-sky-800 text-white' },
-      amber: { bg: 'bg-amber-50', border: 'border-amber-200', iconBg: 'bg-amber-600', text: 'text-amber-900', btn: 'bg-amber-600 hover:bg-amber-700 text-white' },
-      indigo: { bg: 'bg-indigo-50', border: 'border-indigo-200', iconBg: 'bg-indigo-700', text: 'text-indigo-800', btn: 'bg-indigo-700 hover:bg-indigo-800 text-white' }
+      emerald: {
+        bg: 'bg-emerald-50', border: 'border-emerald-200', hoverBorder: 'hover:border-emerald-400',
+        accent: 'from-emerald-500 via-teal-500 to-emerald-600',
+        iconBg: 'bg-gradient-to-br from-emerald-500 to-teal-700', glow: 'rgba(16, 185, 129, 0.34)',
+        text: 'text-emerald-700', titleHover: 'group-hover:text-emerald-800',
+        btn: 'bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white'
+      },
+      teal: {
+        bg: 'bg-teal-50', border: 'border-teal-200', hoverBorder: 'hover:border-teal-400',
+        accent: 'from-teal-500 via-cyan-500 to-emerald-500',
+        iconBg: 'bg-gradient-to-br from-teal-500 to-cyan-700', glow: 'rgba(20, 184, 166, 0.34)',
+        text: 'text-teal-700', titleHover: 'group-hover:text-teal-800',
+        btn: 'bg-gradient-to-r from-teal-600 to-cyan-700 hover:from-teal-700 hover:to-cyan-800 text-white'
+      },
+      sky: {
+        bg: 'bg-sky-50', border: 'border-sky-200', hoverBorder: 'hover:border-sky-400',
+        accent: 'from-sky-500 via-blue-500 to-cyan-500',
+        iconBg: 'bg-gradient-to-br from-sky-500 to-blue-700', glow: 'rgba(14, 165, 233, 0.34)',
+        text: 'text-sky-700', titleHover: 'group-hover:text-sky-800',
+        btn: 'bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-700 hover:to-blue-800 text-white'
+      },
+      amber: {
+        bg: 'bg-amber-50', border: 'border-amber-200', hoverBorder: 'hover:border-amber-400',
+        accent: 'from-amber-400 via-orange-500 to-amber-600',
+        iconBg: 'bg-gradient-to-br from-amber-500 to-orange-600', glow: 'rgba(245, 158, 11, 0.35)',
+        text: 'text-amber-700', titleHover: 'group-hover:text-amber-800',
+        btn: 'bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white'
+      },
+      indigo: {
+        bg: 'bg-indigo-50', border: 'border-indigo-200', hoverBorder: 'hover:border-indigo-400',
+        accent: 'from-indigo-500 via-blue-600 to-violet-600',
+        iconBg: 'bg-gradient-to-br from-indigo-600 to-blue-800', glow: 'rgba(79, 70, 229, 0.34)',
+        text: 'text-indigo-700', titleHover: 'group-hover:text-indigo-800',
+        btn: 'bg-gradient-to-r from-indigo-600 to-blue-700 hover:from-indigo-700 hover:to-blue-800 text-white'
+      },
+      violet: {
+        bg: 'bg-violet-50', border: 'border-violet-200', hoverBorder: 'hover:border-violet-400',
+        accent: 'from-violet-500 via-purple-500 to-fuchsia-600',
+        iconBg: 'bg-gradient-to-br from-violet-600 to-purple-800', glow: 'rgba(139, 92, 246, 0.34)',
+        text: 'text-violet-700', titleHover: 'group-hover:text-violet-800',
+        btn: 'bg-gradient-to-r from-violet-600 to-purple-700 hover:from-violet-700 hover:to-purple-800 text-white'
+      },
+      rose: {
+        bg: 'bg-rose-50', border: 'border-rose-200', hoverBorder: 'hover:border-rose-400',
+        accent: 'from-rose-500 via-pink-500 to-rose-600',
+        iconBg: 'bg-gradient-to-br from-rose-500 to-pink-700', glow: 'rgba(244, 63, 94, 0.34)',
+        text: 'text-rose-700', titleHover: 'group-hover:text-rose-800',
+        btn: 'bg-gradient-to-r from-rose-600 to-pink-700 hover:from-rose-700 hover:to-pink-800 text-white'
+      },
+      orange: {
+        bg: 'bg-orange-50', border: 'border-orange-200', hoverBorder: 'hover:border-orange-400',
+        accent: 'from-orange-500 via-amber-500 to-red-500',
+        iconBg: 'bg-gradient-to-br from-orange-500 to-red-600', glow: 'rgba(249, 115, 22, 0.34)',
+        text: 'text-orange-700', titleHover: 'group-hover:text-orange-800',
+        btn: 'bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 text-white'
+      }
     };
+
+    const MODULE_SVG_ICONS = {
+      hris: `<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+      sis: `<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>`,
+      pos: `<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg>`,
+      keuangan: `<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg>`,
+      anggaran: `<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>`,
+      spmb: `<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" x2="20" y1="8" y2="14"/><line x1="23" x2="17" y1="11" y2="11"/></svg>`,
+      arkas: `<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M9 10h6"/><path d="M9 6h6"/><path d="m12 13 2 2 4-4"/></svg>`,
+      raport: `<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`
+    };
+
+    function resolveIconicModuleVisual(app) {
+      const hay = `${app.id || ''} ${app.name || ''} ${app.subtitle || ''}`.toLowerCase();
+      let colorKey = app.color || 'emerald';
+      let svgHtml = '';
+
+      if (hay.includes('hris') || hay.includes('sdm') || hay.includes('pegawai')) {
+        colorKey = 'emerald';
+        svgHtml = MODULE_SVG_ICONS.hris;
+      } else if (hay.includes('spmb') || hay.includes('ppdb') || hay.includes('penerimaan murid') || hay.includes('siswa baru')) {
+        colorKey = 'rose';
+        svgHtml = MODULE_SVG_ICONS.spmb;
+      } else if (hay.includes('sis ') || hay.includes('sis-utama') || hay.includes('informasi siswa')) {
+        colorKey = 'sky';
+        svgHtml = MODULE_SVG_ICONS.sis;
+      } else if (hay.includes('pos') || hay.includes('kasir') || hay.includes('piutang')) {
+        colorKey = 'amber';
+        svgHtml = MODULE_SVG_ICONS.pos;
+      } else if (hay.includes('arkas') || hay.includes('bos')) {
+        colorKey = 'teal';
+        svgHtml = MODULE_SVG_ICONS.arkas;
+      } else if (hay.includes('anggaran') || hay.includes('rkas') || hay.includes('pagu')) {
+        colorKey = 'violet';
+        svgHtml = MODULE_SVG_ICONS.anggaran;
+      } else if (hay.includes('keuangan') || hay.includes('kas/bank') || hay.includes('konsolidasi')) {
+        colorKey = 'indigo';
+        svgHtml = MODULE_SVG_ICONS.keuangan;
+      } else if (hay.includes('raport')) {
+        colorKey = 'orange';
+        svgHtml = MODULE_SVG_ICONS.raport;
+      }
+
+      const palette = COLOR_MAP[colorKey] || COLOR_MAP.emerald;
+      return { colorKey, palette, svgHtml };
+    }
 
     function escHtml(v) {
       return String(v || '')
@@ -746,22 +904,24 @@
         : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3';
 
       grid.innerHTML = filtered.length ? filtered.map((app, cardIdx) => {
-        const c = COLOR_MAP[app.color] || COLOR_MAP.emerald;
+        const vis = resolveIconicModuleVisual(app);
+        const c = vis.palette;
         const hasUrl = !!(app.url && /^https?:\/\//i.test(app.url.trim()));
         const isSoon = app.status === 'soon' && !hasUrl;
         const alreadyOpenTab = openTabs.find(t => t.appId === app.id);
 
         return `
-          <div style="animation-delay: ${cardIdx * 45}ms" class="animate-fade-up group bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-emerald-300 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between overflow-hidden">
-            <div class="p-3.5 space-y-2">
+          <div style="animation-delay: ${cardIdx * 45}ms; --card-glow: ${c.glow};" class="portal-card animate-fade-up group bg-white rounded-2xl border border-slate-200 ${c.hoverBorder} shadow-sm flex flex-col justify-between overflow-hidden">
+            <div class="portal-card-accent bg-gradient-to-r ${c.accent}"></div>
+            <div class="p-4 space-y-2.5">
               <div class="flex items-start justify-between gap-2">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <div class="w-9 h-9 rounded-xl ${c.iconBg} text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform duration-200">
-                    <i data-lucide="${escHtml(app.icon || 'app-window')}" class="w-4 h-4"></i>
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="portal-icon-box w-11 h-11 rounded-2xl ${c.iconBg} text-white flex items-center justify-center shrink-0 shadow-md">
+                    ${vis.svgHtml ? vis.svgHtml : `<i data-lucide="${escHtml(app.icon || 'app-window')}" class="w-5 h-5"></i>`}
                   </div>
                   <div class="min-w-0">
-                    <div class="text-[9px] font-extrabold uppercase tracking-wider ${c.text} truncate">${escHtml(app.category || 'Aplikasi')}</div>
-                    <h3 class="font-extrabold text-sm text-slate-900 truncate group-hover:text-emerald-800 transition-colors leading-tight">${escHtml(app.name)}</h3>
+                    <div class="text-[9.5px] font-extrabold uppercase tracking-wider ${c.text} truncate">${escHtml(app.category || 'Aplikasi')}</div>
+                    <h3 class="font-extrabold text-sm text-slate-900 truncate ${c.titleHover} transition-colors leading-tight">${escHtml(app.name)}</h3>
                   </div>
                 </div>
                 ${isSoon
@@ -779,14 +939,15 @@
               <p class="text-[11px] text-slate-500 leading-snug line-clamp-2 min-h-[30px]">${escHtml(app.description || '')}</p>
             </div>
 
-            <div class="px-3.5 py-2 bg-slate-50/90 border-t border-slate-100 flex items-center justify-between gap-2">
+            <div class="px-4 py-2.5 bg-slate-50/90 border-t border-slate-100 flex items-center justify-between gap-2 group-hover:bg-slate-50 transition-colors">
               ${hasUrl ? `
-                <button type="button" onclick="openAppEmbedTab('${escHtml(app.id)}')" class="group/btn flex-1 py-1.5 px-3 rounded-lg ${c.btn} font-extrabold text-[11px] flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all">
-                  <i data-lucide="${alreadyOpenTab ? 'layout-template' : 'plus-square'}" class="w-3.5 h-3.5 transition-transform group-hover/btn:scale-110"></i>
+                <button type="button" onclick="openAppEmbedTab('${escHtml(app.id)}')" class="group/btn flex-1 py-2 px-3 rounded-xl ${c.btn} font-extrabold text-[11px] flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all">
+                  <i data-lucide="${alreadyOpenTab ? 'layout-template' : 'plus-square'}" class="w-3.5 h-3.5 transition-transform duration-300 group-hover:scale-110"></i>
                   <span>${alreadyOpenTab ? 'Buka Tab Aktif' : 'Buka Tab Kerja'}</span>
+                  <i data-lucide="arrow-right" class="w-3.5 h-3.5 opacity-80 transition-transform duration-300 group-hover:translate-x-1"></i>
                 </button>
               ` : `
-                <button type="button" onclick="openAppConfigModal('${escHtml(app.id)}')" class="flex-1 py-1.5 px-3 rounded-lg bg-white hover:bg-amber-50 hover:border-amber-300 border border-slate-300 text-slate-700 font-bold text-[11px] flex items-center justify-center gap-1.5 active:scale-95 transition-all">
+                <button type="button" onclick="openAppConfigModal('${escHtml(app.id)}')" class="flex-1 py-2 px-3 rounded-xl bg-white hover:bg-amber-50 hover:border-amber-300 border border-slate-300 text-slate-700 font-bold text-[11px] flex items-center justify-center gap-1.5 active:scale-95 transition-all">
                   <i data-lucide="link-2" class="w-3.5 h-3.5"></i>
                   <span>${isSoon ? 'Hubungkan URL Modul' : 'Isi URL Aplikasi'}</span>
                 </button>

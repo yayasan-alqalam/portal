@@ -530,6 +530,18 @@
         color: 'teal',
         status: 'active',
         order: 5
+      },
+      {
+        id: 'cbt-guru',
+        name: 'CBT Guru & Proktor',
+        subtitle: 'Bank Soal, Jadwal & Monitor Anti-Nyontek',
+        category: 'Kesiswaan & Akademik',
+        description: 'Pembuat soal ala Google Form, bank soal, jadwal & token ujian, cek syarat POS Siswa, live proctoring & kode buka blokir pelanggaran.',
+        url: '',
+        icon: 'shield-check',
+        color: 'emerald',
+        status: 'soon',
+        order: 6
       }
     ];
 
@@ -802,7 +814,14 @@
       } else {
         DEFAULT_PORTAL_APPS.forEach(defApp => {
           const hit = portalApps.find(p => p.id === defApp.id);
-          if (hit && !hit.url && defApp.url) {
+          if (!hit && defApp.id === 'cbt-guru') {
+            try {
+              if (!localStorage.getItem('ALQALAM_PORTAL_CBT_SEEDED_V1')) {
+                portalApps.push({ ...defApp });
+                localStorage.setItem('ALQALAM_PORTAL_CBT_SEEDED_V1', '1');
+              }
+            } catch (eCbt) {}
+          } else if (hit && !hit.url && defApp.url) {
             hit.url = defApp.url;
             if (defApp.status === 'active') hit.status = 'active';
           }
@@ -1022,6 +1041,22 @@
       if (typeof lucide !== 'undefined') lucide.createIcons();
     }
 
+    const PORTAL_BOOT_TS = Date.now();
+    function buildPortalModuleSrc_(rawUrl, bustTs) {
+      const clean = String(rawUrl || '').trim();
+      if (!clean) return '';
+      try {
+        const parsed = new URL(clean, window.location.href);
+        if (/script\.google\.com|script\.googleusercontent\.com/i.test(parsed.hostname)) return clean;
+        parsed.searchParams.set('_pv', String(bustTs || PORTAL_BOOT_TS));
+        return parsed.toString();
+      } catch (e) {
+        if (/script\.google\.com|script\.googleusercontent\.com/i.test(clean)) return clean;
+        const sep = clean.includes('?') ? '&' : '?';
+        return `${clean}${sep}_pv=${bustTs || PORTAL_BOOT_TS}`;
+      }
+    }
+
     function openAppEmbedTab(appId) {
       const app = portalApps.find(a => a.id === appId);
       if (!app || !app.url) {
@@ -1047,6 +1082,7 @@
       const wrap = document.createElement('div');
       wrap.id = 'frame-wrap-' + tabId;
       wrap.className = 'w-full h-full hidden relative';
+      const iframeSrc = buildPortalModuleSrc_(tabObj.url, PORTAL_BOOT_TS);
       wrap.innerHTML = `
         <div id="loader-${tabId}" class="absolute inset-0 bg-slate-50 flex flex-col items-center justify-center gap-2 z-10 text-xs text-slate-600">
           <div class="w-8 h-8 rounded-full border-4 border-emerald-200 border-t-emerald-700 animate-spin"></div>
@@ -1055,7 +1091,7 @@
             Muat Ulang Tampilan
           </button>
         </div>
-        <iframe id="iframe-${tabId}" src="${escHtml(tabObj.url)}" class="w-full h-full border-0 bg-white" allowfullscreen></iframe>
+        <iframe id="iframe-${tabId}" src="${escHtml(iframeSrc)}" class="w-full h-full border-0 bg-white" allowfullscreen></iframe>
       `;
       stage.appendChild(wrap);
       const iframeEl = wrap.querySelector('iframe');
@@ -1121,8 +1157,11 @@
     function reloadPortalTab(tabId) {
       const iframe = document.getElementById('iframe-' + tabId);
       const ldr = document.getElementById('loader-' + tabId);
+      const tabObj = openTabs.find(t => t.tabId === tabId);
       if (ldr) ldr.classList.remove('hidden');
-      if (iframe) iframe.src = iframe.src;
+      if (iframe) {
+        iframe.src = tabObj ? buildPortalModuleSrc_(tabObj.url, Date.now()) : iframe.src;
+      }
     }
 
     function closePortalTab(tabId) {

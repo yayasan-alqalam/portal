@@ -183,9 +183,23 @@
   <!-- MAIN PORTAL BODY -->
   <main class="flex-1 min-h-0 relative overflow-hidden">
 
+    <!-- FLOATING TOP EDGE HOVER TRIGGER + AUTO-HIDE WORKSPACE TAB DOCK (SAAT MODUL TERBUKA) -->
+    <div id="floatingTopTrigger" class="hidden fixed top-0 left-0 right-0 h-2.5 z-40 bg-transparent"
+      onmouseenter="showFloatingTabDock()" onmouseleave="scheduleHideFloatingTabDock()"></div>
+
+    <div id="floatingTabDock"
+      onmouseenter="cancelHideFloatingTabDock()" onmouseleave="scheduleHideFloatingTabDock()"
+      class="hidden fixed top-0 left-0 right-0 z-50 -translate-y-full opacity-0 pointer-events-none transition-all duration-200 ease-out bg-gradient-to-r from-emerald-950/95 via-emerald-900/95 to-teal-900/95 backdrop-blur-md shadow-xl border-b border-emerald-700/70">
+      <div id="floatingTabStrip"
+        class="px-3 sm:px-5 py-1.5 flex items-center gap-1.5 overflow-x-auto custom-scrollbar text-xs">
+        <!-- Rendered dynamically via renderWorkspaceTabs() -->
+      </div>
+    </div>
+
     <!-- FLOATING MINI HOME BUTTON (SAAT MODUL TERBUKA) -->
     <button id="floatingHomeBtn" type="button" onclick="activatePortalTab('HOME')"
-      title="Kembali ke Beranda Portal"
+      onmouseenter="showFloatingTabDock()" onmouseleave="scheduleHideFloatingTabDock()"
+      title="Kembali ke Beranda Portal (arahkan mouse ke atas untuk pindah/tutup tab)"
       aria-label="Kembali ke Beranda Portal"
       class="hidden fixed top-0 left-1/2 -translate-x-1/2 z-40 px-3.5 py-1 rounded-b-xl bg-emerald-900/90 hover:bg-emerald-800 active:scale-95 text-white border border-t-0 border-emerald-700/70 shadow-lg backdrop-blur-sm transition-all flex items-center justify-center">
       <i data-lucide="home" class="w-4 h-4"></i>
@@ -838,9 +852,40 @@
       }
     }
 
-    function renderWorkspaceTabs() {
-      const strip = document.getElementById('workspaceTabStrip');
-      if (!strip) return;
+    let floatingDockHideTimer = null;
+
+    function showFloatingTabDock() {
+      if (activeTabId === 'HOME') return;
+      cancelHideFloatingTabDock();
+      const dock = document.getElementById('floatingTabDock');
+      if (!dock) return;
+      dock.classList.remove('hidden', '-translate-y-full', 'opacity-0', 'pointer-events-none');
+      dock.classList.add('translate-y-0', 'opacity-100', 'pointer-events-auto');
+    }
+
+    function hideFloatingTabDockNow() {
+      cancelHideFloatingTabDock();
+      const dock = document.getElementById('floatingTabDock');
+      if (!dock) return;
+      dock.classList.add('-translate-y-full', 'opacity-0', 'pointer-events-none');
+      dock.classList.remove('translate-y-0', 'opacity-100', 'pointer-events-auto');
+    }
+
+    function scheduleHideFloatingTabDock() {
+      cancelHideFloatingTabDock();
+      floatingDockHideTimer = setTimeout(() => {
+        hideFloatingTabDockNow();
+      }, 280);
+    }
+
+    function cancelHideFloatingTabDock() {
+      if (floatingDockHideTimer) {
+        clearTimeout(floatingDockHideTimer);
+        floatingDockHideTimer = null;
+      }
+    }
+
+    function buildWorkspaceTabsHtml_(fromFloatingDock) {
       const homeActive = activeTabId === 'HOME';
       let html = `
         <button type="button" onclick="activatePortalTab('HOME')" class="px-3 py-1.5 rounded-t-xl rounded-b-lg font-extrabold flex items-center gap-1.5 shrink-0 transition ${homeActive ? 'bg-slate-100 text-emerald-950 shadow-sm' : 'text-emerald-100/80 hover:bg-emerald-900/70'}">
@@ -851,23 +896,32 @@
 
       openTabs.forEach(tab => {
         const isAct = activeTabId === tab.tabId;
+        const clickHandler = fromFloatingDock
+          ? `activatePortalTab('${escHtml(tab.tabId)}'); hideFloatingTabDockNow();`
+          : `activatePortalTab('${escHtml(tab.tabId)}')`;
         html += `
           <div class="flex items-center rounded-t-xl rounded-b-lg shrink-0 transition border ${isAct ? 'bg-white text-slate-900 border-white shadow-sm' : 'bg-emerald-900/50 text-emerald-100 border-emerald-800/70 hover:bg-emerald-800/70'}">
-            <button type="button" onclick="activatePortalTab('${escHtml(tab.tabId)}')" class="pl-3 pr-2 py-1.5 font-bold flex items-center gap-1.5">
+            <button type="button" onclick="${clickHandler}" class="pl-3 pr-2 py-1.5 font-bold flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full ${isAct ? 'bg-emerald-600' : 'bg-emerald-400/70'}"></span>
               <span>${escHtml(tab.name)}</span>
             </button>
-            <button type="button" onclick="reloadPortalTab('${escHtml(tab.tabId)}')" title="Muat ulang aplikasi" class="p-1 text-slate-400 hover:text-emerald-700">
+            <button type="button" onclick="reloadPortalTab('${escHtml(tab.tabId)}')" title="Muat ulang aplikasi" class="p-1 ${isAct ? 'text-slate-400 hover:text-emerald-700' : 'text-emerald-200/70 hover:text-white'}">
               <i data-lucide="rotate-cw" class="w-3 h-3"></i>
             </button>
-            <button type="button" onclick="closePortalTab('${escHtml(tab.tabId)}')" title="Tutup Tab (Bebaskan Memori)" class="pl-1 pr-2 py-1 text-slate-400 hover:text-rose-600 font-bold">
+            <button type="button" onclick="closePortalTab('${escHtml(tab.tabId)}')" title="Tutup Tab (Bebaskan Memori)" class="pl-1 pr-2 py-1 ${isAct ? 'text-slate-400 hover:text-rose-600' : 'text-emerald-200/70 hover:text-rose-300'} font-bold">
               &times;
             </button>
           </div>
         `;
       });
+      return html;
+    }
 
-      strip.innerHTML = html;
+    function renderWorkspaceTabs() {
+      const strip = document.getElementById('workspaceTabStrip');
+      const floatingStrip = document.getElementById('floatingTabStrip');
+      if (strip) strip.innerHTML = buildWorkspaceTabsHtml_(false);
+      if (floatingStrip) floatingStrip.innerHTML = buildWorkspaceTabsHtml_(true);
       const summary = document.getElementById('activeTabSummary');
       if (summary) summary.innerText = `${openTabs.length} tab aplikasi aktif di memori`;
       if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -1022,17 +1076,24 @@
       const stage = document.getElementById('portalFrameStage');
       const topHeader = document.getElementById('portalTopHeader');
       const floatingHomeBtn = document.getElementById('floatingHomeBtn');
+      const floatingTopTrigger = document.getElementById('floatingTopTrigger');
+      const floatingTabDock = document.getElementById('floatingTabDock');
 
       if (tabId === 'HOME') {
         homeView.classList.remove('hidden');
         stage.classList.add('hidden');
         if (topHeader) topHeader.classList.remove('hidden');
         if (floatingHomeBtn) floatingHomeBtn.classList.add('hidden');
+        if (floatingTopTrigger) floatingTopTrigger.classList.add('hidden');
+        hideFloatingTabDockNow();
+        if (floatingTabDock) floatingTabDock.classList.add('hidden');
       } else {
         homeView.classList.add('hidden');
         stage.classList.remove('hidden');
         if (topHeader) topHeader.classList.add('hidden');
         if (floatingHomeBtn) floatingHomeBtn.classList.remove('hidden');
+        if (floatingTopTrigger) floatingTopTrigger.classList.remove('hidden');
+        if (floatingTabDock) floatingTabDock.classList.remove('hidden');
         openTabs.forEach(t => {
           const el = document.getElementById('frame-wrap-' + t.tabId);
           if (el) el.classList.toggle('hidden', t.tabId !== tabId);
@@ -1518,6 +1579,9 @@
         syncPortalModulesFromSheet(false);
       }
       warmActivePortalModules_();
+      window.addEventListener('blur', () => {
+        if (activeTabId !== 'HOME') hideFloatingTabDockNow();
+      });
     });
   </script>
 </body>

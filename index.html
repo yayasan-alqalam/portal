@@ -1063,11 +1063,26 @@
         iframeEl.addEventListener('load', () => {
           const ldr = document.getElementById('loader-' + tabId);
           if (ldr) ldr.classList.add('hidden');
+          if (activeTabId === tabId) focusPortalModuleIframe(tabId);
         });
       }
 
       activatePortalTab(tabId);
       renderPortalCards();
+    }
+
+    function focusPortalModuleIframe(tabId) {
+      if (!tabId || tabId === 'HOME') return;
+      const iframe = document.getElementById('iframe-' + tabId);
+      if (!iframe) return;
+      [40, 180, 420].forEach(ms => {
+        setTimeout(() => {
+          if (activeTabId !== tabId) return;
+          try { iframe.focus(); } catch (e) {}
+          try { iframe.contentWindow && iframe.contentWindow.focus(); } catch (e) {}
+          try { iframe.contentWindow && iframe.contentWindow.postMessage({ type: 'alqalam-focus-login' }, '*'); } catch (e) {}
+        }, ms);
+      });
     }
 
     function activatePortalTab(tabId) {
@@ -1098,6 +1113,7 @@
           const el = document.getElementById('frame-wrap-' + t.tabId);
           if (el) el.classList.toggle('hidden', t.tabId !== tabId);
         });
+        focusPortalModuleIframe(tabId);
       }
       renderWorkspaceTabs();
     }

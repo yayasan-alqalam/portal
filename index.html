@@ -1491,6 +1491,21 @@
       }
     }
 
+    function warmActivePortalModules_() {
+      try {
+        const list = (portalApps || []).filter(m => m && m.active !== false && m.url && /script\.google\.com/i.test(String(m.url)));
+        list.forEach((m, idx) => {
+          setTimeout(() => {
+            try {
+              const u = String(m.url).trim();
+              const pingUrl = u + (u.indexOf('?') >= 0 ? '&' : '?') + 'ping=1';
+              fetch(pingUrl, { mode: 'no-cors', cache: 'no-store' }).catch(() => {});
+            } catch (e) {}
+          }, 400 + idx * 250);
+        });
+      } catch (e) {}
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       loadPortalState();
       updateSyncStatusUI(getPortalApiUrl() ? 'local' : 'local');
@@ -1502,6 +1517,7 @@
       if (getPortalApiUrl()) {
         syncPortalModulesFromSheet(false);
       }
+      warmActivePortalModules_();
     });
   </script>
 </body>

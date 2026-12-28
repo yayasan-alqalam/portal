@@ -1149,10 +1149,49 @@
           const el = document.getElementById('frame-wrap-' + t.tabId);
           if (el) el.classList.toggle('hidden', t.tabId !== tabId);
         });
+        const curTabObj = openTabs.find(t => t.tabId === tabId);
+        if (curTabObj && curTabObj.needsAutoSync) {
+          curTabObj.needsAutoSync = false;
+          const ifr = document.getElementById('iframe-' + tabId);
+          try { ifr && ifr.contentWindow && ifr.contentWindow.postMessage({ type: 'alqalam-auto-sync', ts: Date.now() }, '*'); } catch (e) {}
+        }
         focusPortalModuleIframe(tabId);
       }
       renderWorkspaceTabs();
     }
+
+    window.addEventListener('message', function (ev) {
+      const d = ev && ev.data;
+      if (!d || d.type !== 'alqalam-module-mutated') return;
+      let srcTabId = '';
+      openTabs.forEach(t => {
+        const ifr = document.getElementById('iframe-' + t.tabId);
+        if (ifr && ifr.contentWindow === ev.source) srcTabId = t.tabId;
+        else t.needsAutoSync = true;
+      });
+      if (activeTabId && activeTabId !== 'HOME' && activeTabId !== srcTabId) {
+        const cur = openTabs.find(t => t.tabId === activeTabId);
+        if (cur && cur.needsAutoSync) {
+          cur.needsAutoSync = false;
+          const ifr = document.getElementById('iframe-' + activeTabId);
+          try { ifr && ifr.contentWindow && ifr.contentWindow.postMessage({ type: 'alqalam-auto-sync', ts: Date.now() }, '*'); } catch (e) {}
+        }
+      }
+    });
+
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        const _bcPortal = new BroadcastChannel('alqalam_erp_sync_v1');
+        _bcPortal.onmessage = function (ev) {
+          const d = ev && ev.data;
+          if (!d || d.type !== 'alqalam-module-mutated') return;
+          openTabs.forEach(t => {
+            if (d.sourceApp && t.appId === d.sourceApp) return;
+            t.needsAutoSync = true;
+          });
+        };
+      }
+    } catch (e) {}
 
     function reloadPortalTab(tabId) {
       const iframe = document.getElementById('iframe-' + tabId);
